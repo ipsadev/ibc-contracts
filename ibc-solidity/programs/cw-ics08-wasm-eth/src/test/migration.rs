@@ -145,7 +145,13 @@ pub mod v1_2_0 {
         for header_bz in client_msgs {
             let header: Header = serde_json::from_slice(&header_bz).unwrap();
             env.block.time = Timestamp::from_seconds(
-                header.consensus_update.attested_header.execution().unwrap().timestamp + 1000,
+                header
+                    .consensus_update
+                    .attested_header
+                    .execution()
+                    .unwrap()
+                    .timestamp
+                    + 1000,
             );
 
             let query_verify_client_msg =
@@ -185,7 +191,13 @@ pub mod v1_2_0 {
         for header_bz in client_msgs {
             let header: Header = serde_json::from_slice(&header_bz).unwrap();
             env.block.time = Timestamp::from_seconds(
-                header.consensus_update.attested_header.execution().unwrap().timestamp + 1000,
+                header
+                    .consensus_update
+                    .attested_header
+                    .execution()
+                    .unwrap()
+                    .timestamp
+                    + 1000,
             );
 
             let query_verify_client_msg =
