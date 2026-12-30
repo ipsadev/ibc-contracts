@@ -11,10 +11,13 @@ contract GmpTarget {
     /// @notice The account that set it: the GMP account derived for the Stellar sender.
     address public lastCaller;
 
+    /// @notice Thrown by `refuse`, so a failure comes back as an error acknowledgement.
+    error Refused();
+
     /// @notice Emitted when a value is set.
     /// @param caller The account that set it.
     /// @param value The value.
-    event ValueSet(address indexed caller, uint256 value);
+    event ValueSet(address indexed caller, uint256 indexed value);
 
     /// @notice Sets the value and returns twice it.
     /// @param newValue The value to set.
@@ -28,6 +31,6 @@ contract GmpTarget {
 
     /// @notice Always reverts, so a test can see the error acknowledgement.
     function refuse() external pure {
-        revert("GmpTarget: refused");
+        revert Refused();
     }
 }
