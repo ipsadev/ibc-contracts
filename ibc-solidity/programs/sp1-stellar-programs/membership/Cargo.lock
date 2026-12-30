@@ -1297,9 +1297,9 @@ dependencies = [
 
 [[package]]
 name = "stellar-consensus-verifier"
-version = "2.3.0"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "826e6d63237460185c48f23bdca5162f45cb6fe869a77fd7363897e77ad4ac25"
+checksum = "1ac6043bdc3eef7786b70cd068ab3efe1c774c3686ec347f005f5493c41a2438"
 dependencies = [
  "ed25519-dalek",
  "sha2",

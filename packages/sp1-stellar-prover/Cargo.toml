@@ -11,6 +11,7 @@ stellar-light-client-update-client = { workspace = true }
 stellar-light-client-membership    = { workspace = true, features = ["scenario"] }
 stellar-light-client-solidity-types = { workspace = true }
 stellar-consensus-verifier         = { workspace = true }
+scp-verify                         = { workspace = true }
 
 sp1-sdk = { workspace = true, features = ["blocking", "network"] }
 
