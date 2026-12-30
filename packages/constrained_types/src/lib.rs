@@ -117,6 +117,14 @@ impl<const MIN: usize, const MAX: usize> core::convert::TryFrom<&str>
     }
 }
 
+impl<const MIN: usize, const MAX: usize> core::str::FromStr for ConstrainedString<MIN, MAX> {
+    type Err = ConstrainedError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::new(String::from(s))
+    }
+}
+
 /// Generic constrained vector type
 ///
 /// A vector wrapper that enforces minimum and maximum length constraints at compile time.
