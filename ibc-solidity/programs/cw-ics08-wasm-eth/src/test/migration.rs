@@ -82,6 +82,7 @@ pub mod v1_2_0 {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn test_migrate_from_v1_2_0() {
         // Initialize v1_2_0
         let mut deps = mk_deps_v1_2();
