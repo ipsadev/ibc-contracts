@@ -28,6 +28,8 @@ cargo run --release -p sp1-stellar-prover --bin vkeys -- --write
 
 Computes the verifying key of every built guest, Stellar and Ethereum, and compares it with `ibc-solidity/programs/sp1-stellar-programs/vkeys.json` and `programs/sp1-ethereum-programs/vkeys.json`. It exits non-zero if a key moved. `--write` re-pins them after a deliberate guest change. A moved key means every deployed client that pins the old key must be redeployed or migrated, so a re-pin is never routine.
 
+The pinned Stellar keys were built from `stellar-consensus-verifier` 3.0.0, whose trust-root floor is part of what the guests enforce. The three guest lockfiles record that version, and a change to it moves all three keys.
+
 ## `differential`: the executor, and the check that matters
 
 ```sh
@@ -50,7 +52,9 @@ cargo run --release -p sp1-stellar-prover --bin negative
 cargo run --release -p sp1-stellar-prover --bin negative -- packages/stellar-light-client/fixtures/testnet-4160279.json
 ```
 
-Applies one mutation per case to a valid witness and requires both the native verifier and the guest to refuse it.
+Applies one mutation per case to a valid witness and requires both the native verifier and the guest to refuse it. The mutations come from `scp-verify`'s `MUTATIONS`, so the circuit is held to the same corpus the core verifier's own evaluation uses, and `tampered-result-pairs` is left to the membership program, which is where the result pairs are bound.
+
+It runs the unmutated witness first and exits non-zero unless **both** accept it: a suite that refuses everything proves nothing. After the mutations it pins four trust roots that stellar-core's own sanity accepts but the verifier's floor does not — `1-of-1` and `2-of-2` name too few top-level entries, `3-of-5` and `5-of-8` sit below the two-thirds threshold — and requires the guest to refuse each one for the floor's reason rather than for a later quorum failure. These are `from_pinned`'s checks, so they cover the `uc-and-membership` guest's update step too, though the suite runs them against `update-client`.
 
 ## `membership`: the packet proof
 
