@@ -6,6 +6,7 @@ pub use stellar_consensus_verifier::error::ScpError;
 use stellar_consensus_verifier::verify::verify_update;
 use stellar_consensus_verifier::verify::TrustRoot;
 use stellar_consensus_verifier::verify::UpdateEvidence;
+use stellar_consensus_verifier::verify::MIN_TRUST_ROOT_ENTRIES;
 use thiserror::Error;
 
 pub use stellar_light_client_solidity_types::ClientState;
@@ -75,8 +76,12 @@ pub fn update_client(
         return Err(UpdateClientError::NextSlotEvidenceMissing(next_slot));
     }
 
-    let trust_root = TrustRoot::from_pinned(&proposed_header.trustRootXdr, &pinned_fingerprint)
-        .map_err(UpdateClientError::MalformedTrustRoot)?;
+    let trust_root = TrustRoot::from_pinned(
+        &proposed_header.trustRootXdr,
+        &pinned_fingerprint,
+        MIN_TRUST_ROOT_ENTRIES,
+    )
+    .map_err(UpdateClientError::MalformedTrustRoot)?;
 
     let envelopes_xdr: Vec<Vec<u8>> = proposed_header
         .envelopesXdr
