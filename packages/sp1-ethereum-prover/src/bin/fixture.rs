@@ -47,7 +47,9 @@ async fn main() -> anyhow::Result<()> {
     );
     println!(
         "spec     {}s per slot, {} slots per epoch, {} epochs per period",
-        spec.seconds_per_slot, spec.slots_per_epoch, spec.epochs_per_sync_committee_period
+        spec.slot_duration_ms / 1000,
+        spec.slots_per_epoch,
+        spec.epochs_per_sync_committee_period
     );
 
     // Some beacon nodes (Lodestar on Sepolia after gloas) serve a bootstrap only for the latest
@@ -167,7 +169,7 @@ async fn main() -> anyhow::Result<()> {
         genesis_time: genesis.genesis_time,
         genesis_slot: spec.genesis_slot,
         fork_parameters: spec.to_fork_parameters(),
-        seconds_per_slot: spec.seconds_per_slot,
+        seconds_per_slot: spec.slot_duration_ms / 1000,
         slots_per_epoch: spec.slots_per_epoch,
         epochs_per_sync_committee_period: spec.epochs_per_sync_committee_period,
         latest_slot: bootstrap.header.beacon().slot,
@@ -215,7 +217,7 @@ async fn main() -> anyhow::Result<()> {
     // The guest computes the current slot from this timestamp and refuses an update whose
     // signature slot is in the future. The signature slot is one past the attested slot, so a
     // timestamp derived from the attested slot is always one slot too early.
-    let timestamp = genesis.genesis_time + signature_slot * spec.seconds_per_slot;
+    let timestamp = genesis.genesis_time + signature_slot * (spec.slot_duration_ms / 1000);
 
     std::fs::write(out.join("timestamp.txt"), format!("{timestamp}\n"))?;
 

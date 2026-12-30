@@ -9,7 +9,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sp1_stellar_prover::Fixture;
 use stellar_consensus_verifier::primitives::execution::results::verify_result_set_hash;
-use stellar_consensus_verifier::verify::{verify_update, TrustRoot, UpdateEvidence};
+use stellar_consensus_verifier::verify::{
+    verify_update, TrustRoot, UpdateEvidence, MIN_TRUST_ROOT_ENTRIES,
+};
 use stellar_xdr::{LedgerCloseMeta, Limits, ReadXdr, WriteXdr};
 
 /// The verified ledger evidence this module serialises as a prover fixture.
@@ -192,8 +194,9 @@ impl StellarApi {
         let fingerprint =
             expected_fingerprint.unwrap_or_else(|| Sha256::digest(trust_root_xdr).into());
 
-        let trust_root = TrustRoot::from_pinned(trust_root_xdr, &fingerprint)
-            .map_err(|error| anyhow!("the quorum set of ledger {ledger}: {error}"))?;
+        let trust_root =
+            TrustRoot::from_pinned(trust_root_xdr, &fingerprint, MIN_TRUST_ROOT_ENTRIES)
+                .map_err(|error| anyhow!("the quorum set of ledger {ledger}: {error}"))?;
 
         let authenticated = verify_update(
             &trust_root,
