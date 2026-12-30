@@ -177,11 +177,8 @@ impl Tree {
 
         let mut out = Vec::with_capacity(smt::TREE_DEPTH);
 
-        for depth in 0..smt::TREE_DEPTH {
-            let sibling = self.levels[depth]
-                .get(&(index ^ 1))
-                .copied()
-                .unwrap_or(smt::EMPTY);
+        for level in &self.levels[..smt::TREE_DEPTH] {
+            let sibling = level.get(&(index ^ 1)).copied().unwrap_or(smt::EMPTY);
 
             out.push(sibling);
             index >>= 1;
