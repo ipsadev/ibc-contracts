@@ -93,6 +93,8 @@ Install [Rust](https://rustup.rs/), [Foundry](https://getfoundry.sh/introduction
 > [!NOTE]
 > A Homebrew installation of Rust can fail the SP1 step. Install Rust through rustup instead.
 
+`rust-toolchain.toml` selects the Rust version for everything outside `ibc-solana`, which keeps its own. `cargo clippy` runs with `-D warnings` in CI, so a floating toolchain turns any newly added lint into a build failure; bump the pin and the `toolchain` input of `.github/actions/foundry-setup/action.yml` together, in their own pull request.
+
 Foundry usually manages contract dependencies with git submodules. This repository uses Node.js packages through Bun, because submodules do not scale:
 
 ```sh

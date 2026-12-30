@@ -6,6 +6,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 ENV CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
     CARGO_HOME=/usr/local/cargo \
     RUSTUP_HOME=/usr/local/rustup \
+    RUSTUP_TOOLCHAIN=1.86.0 \
     RUST_BACKTRACE=1
 
 # Minimal but safe set of native dependencies commonly needed by CosmWasm crates.
