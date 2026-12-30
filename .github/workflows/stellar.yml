@@ -171,6 +171,12 @@ jobs:
             packages/stellar-light-client/fixtures/testnet-4160279.json
           cargo run --release --locked -p sp1-stellar-prover --bin membership
 
+      - name: The circuit must refuse everything the native verifier refuses
+        run: |
+          cargo run --release --locked -p sp1-stellar-prover --bin negative
+          cargo run --release --locked -p sp1-stellar-prover --bin negative -- \
+            packages/stellar-light-client/fixtures/testnet-4160279.json
+
   solidity:
     name: solidity-client
     runs-on: ubuntu-latest

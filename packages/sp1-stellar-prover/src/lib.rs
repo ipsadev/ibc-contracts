@@ -14,6 +14,7 @@ use stellar_consensus_verifier::verify::AuthenticatedHeader;
 use stellar_consensus_verifier::verify::TrustRoot;
 use stellar_consensus_verifier::verify::UpdateEvidence;
 use stellar_consensus_verifier::verify::ValueBoundHeader;
+use stellar_consensus_verifier::verify::MIN_TRUST_ROOT_ENTRIES;
 use stellar_light_client_membership::KVPair;
 use stellar_light_client_membership::MembershipProofEntry;
 use stellar_light_client_solidity_types::StateRootProof;
@@ -101,8 +102,9 @@ impl Fixture {
         let fingerprint =
             expected_fingerprint.unwrap_or_else(|| Sha256::digest(&trust_root_xdr).into());
 
-        let trust_root = TrustRoot::from_pinned(&trust_root_xdr, &fingerprint)
-            .expect("the trust root is unusable");
+        let trust_root =
+            TrustRoot::from_pinned(&trust_root_xdr, &fingerprint, MIN_TRUST_ROOT_ENTRIES)
+                .expect("the trust root is unusable");
 
         let envelopes_xdr: Vec<Vec<u8>> = self
             .envelopes_xdr
@@ -138,8 +140,9 @@ impl Fixture {
         let fingerprint =
             expected_fingerprint.unwrap_or_else(|| Sha256::digest(&trust_root_xdr).into());
 
-        let trust_root = TrustRoot::from_pinned(&trust_root_xdr, &fingerprint)
-            .expect("the trust root is unusable");
+        let trust_root =
+            TrustRoot::from_pinned(&trust_root_xdr, &fingerprint, MIN_TRUST_ROOT_ENTRIES)
+                .expect("the trust root is unusable");
 
         let envelopes_xdr: Vec<Vec<u8>> = self
             .envelopes_xdr

@@ -432,3 +432,89 @@ fn a_protocol_30_testnet_ledger_with_a_millisecond_close_time_verifies() {
     );
     assert_eq!(output.newHeight.revisionHeight, 5_541_000);
 }
+
+fn quorum_set_xdr(threshold: u32, entries: u32) -> Vec<u8> {
+    let mut output = threshold.to_be_bytes().to_vec();
+
+    output.extend_from_slice(&entries.to_be_bytes());
+
+    for index in 0..entries {
+        output.extend_from_slice(&0_u32.to_be_bytes());
+        output.extend_from_slice(&[0xc0_u8 ^ index as u8; 32]);
+    }
+
+    output.extend_from_slice(&0_u32.to_be_bytes());
+
+    output
+}
+
+fn pin_trust_root(case: &mut Case, threshold: u32, entries: u32) {
+    let root = quorum_set_xdr(threshold, entries);
+
+    let fingerprint: [u8; 32] = Sha256::digest(&root).into();
+
+    case.client_state.trustRootFingerprint = fingerprint.into();
+    case.proposed_header.trustRootXdr = root.into();
+}
+
+#[test]
+fn a_pinned_trust_root_naming_too_few_entries_is_refused() {
+    for entries in [1_u32, 2] {
+        let mut case = load("mainnet-63907880.json");
+
+        pin_trust_root(&mut case, entries, entries);
+
+        let Err(error) = run(&case) else {
+            panic!("a {entries}-of-{entries} trust root must not verify");
+        };
+
+        assert!(
+            matches!(
+                error,
+                UpdateClientError::MalformedTrustRoot(ScpError::TrustRootTooFewEntries { .. })
+            ),
+            "{entries}-of-{entries} was refused, but not by the floor: {error}"
+        );
+    }
+}
+
+#[test]
+fn a_pinned_trust_root_below_two_thirds_is_refused() {
+    for (threshold, entries) in [(3_u32, 5_u32), (5, 8)] {
+        let mut case = load("mainnet-63907880.json");
+
+        pin_trust_root(&mut case, threshold, entries);
+
+        let Err(error) = run(&case) else {
+            panic!("a {threshold}-of-{entries} trust root must not verify");
+        };
+
+        assert!(
+            matches!(
+                error,
+                UpdateClientError::MalformedTrustRoot(
+                    ScpError::TrustRootThresholdBelowTwoThirds { .. }
+                )
+            ),
+            "{threshold}-of-{entries} was refused, but not by the floor: {error}"
+        );
+    }
+}
+
+#[test]
+fn a_pinned_trust_root_at_the_two_thirds_boundary_passes_the_floor() {
+    for (threshold, entries) in [(2_u32, 3_u32), (3, 4)] {
+        let mut case = load("mainnet-63907880.json");
+
+        pin_trust_root(&mut case, threshold, entries);
+
+        let Err(error) = run(&case) else {
+            panic!("a stranger's quorum set must not verify this ledger");
+        };
+
+        assert!(
+            !matches!(error, UpdateClientError::MalformedTrustRoot(_)),
+            "{threshold}-of-{entries} meets the floor, so it must reach the quorum check: {error}"
+        );
+    }
+}
