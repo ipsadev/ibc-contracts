@@ -50,39 +50,9 @@ contract DeploySP1ICSStellar is Script {
     function deploy(string memory path) public returns (SP1ICSStellar client) {
         string memory json = vm.readFile(path);
 
-        address verifier = json.readAddress(".verifier");
-        address roleManager = json.readAddress(".roleManager");
+        (address verifier, address roleManager) = _readAddresses(json);
 
-        require(verifier != address(0), "verifier is unset: fill in .verifier in the genesis config");
-        require(
-            verifier.code.length > 0, "no contract at .verifier on this chain: check the SP1 verifier gateway address"
-        );
-        require(roleManager != address(0), "roleManager is unset: fill in .roleManager in the genesis config");
-        require(
-            roleManager.code.length > 0,
-            "roleManager has no code: it must be the ICS26Router proxy, which is what calls verifyMembership"
-        );
-
-        (bool answered, bytes memory nextClientSequence) =
-            roleManager.staticcall(abi.encodeCall(IICS02Client.getNextClientSeq, ()));
-
-        require(
-            answered && nextClientSequence.length == 32,
-            "roleManager is not an ICS26Router: it does not answer getNextClientSeq"
-        );
-
-        bytes32 updateClientVkey = json.readBytes32(".updateClientVkey");
-        bytes32 membershipVkey = json.readBytes32(".membershipVkey");
-        bytes32 ucAndMembershipVkey = json.readBytes32(".ucAndMembershipVkey");
-
-        require(updateClientVkey != bytes32(0), "updateClientVkey is zero");
-        require(membershipVkey != bytes32(0), "membershipVkey is zero");
-        require(ucAndMembershipVkey != bytes32(0), "ucAndMembershipVkey is zero");
-        require(
-            updateClientVkey != membershipVkey && updateClientVkey != ucAndMembershipVkey
-                && membershipVkey != ucAndMembershipVkey,
-            "the three programs cannot share a verifying key"
-        );
+        (bytes32 updateClientVkey, bytes32 membershipVkey, bytes32 ucAndMembershipVkey) = _readVkeys(json);
 
         IICSStellarMsgs.ClientState memory clientState = IICSStellarMsgs.ClientState({
             networkId: json.readBytes32(".networkId"),
@@ -134,6 +104,57 @@ contract DeploySP1ICSStellar is Script {
         vm.stopBroadcast();
 
         _report(client, clientState, consensusState);
+    }
+
+    /// @notice Reads and checks the verifier and role manager from the genesis config.
+    /// @param json The genesis config.
+    /// @return verifier The SP1 verifier gateway.
+    /// @return roleManager The ICS26Router proxy that calls verifyMembership.
+    function _readAddresses(string memory json) internal view returns (address verifier, address roleManager) {
+        verifier = json.readAddress(".verifier");
+        roleManager = json.readAddress(".roleManager");
+
+        require(verifier != address(0), "verifier is unset: fill in .verifier in the genesis config");
+        require(
+            verifier.code.length > 0, "no contract at .verifier on this chain: check the SP1 verifier gateway address"
+        );
+        require(roleManager != address(0), "roleManager is unset: fill in .roleManager in the genesis config");
+        require(
+            roleManager.code.length > 0,
+            "roleManager has no code: it must be the ICS26Router proxy, which is what calls verifyMembership"
+        );
+
+        (bool answered, bytes memory nextClientSequence) =
+            roleManager.staticcall(abi.encodeCall(IICS02Client.getNextClientSeq, ()));
+
+        require(
+            answered && nextClientSequence.length == 32,
+            "roleManager is not an ICS26Router: it does not answer getNextClientSeq"
+        );
+    }
+
+    /// @notice Reads and checks the three verifying keys from the genesis config.
+    /// @param json The genesis config.
+    /// @return updateClientVkey The update-client program's key.
+    /// @return membershipVkey The membership program's key.
+    /// @return ucAndMembershipVkey The combined program's key.
+    function _readVkeys(string memory json)
+        internal
+        pure
+        returns (bytes32 updateClientVkey, bytes32 membershipVkey, bytes32 ucAndMembershipVkey)
+    {
+        updateClientVkey = json.readBytes32(".updateClientVkey");
+        membershipVkey = json.readBytes32(".membershipVkey");
+        ucAndMembershipVkey = json.readBytes32(".ucAndMembershipVkey");
+
+        require(updateClientVkey != bytes32(0), "updateClientVkey is zero");
+        require(membershipVkey != bytes32(0), "membershipVkey is zero");
+        require(ucAndMembershipVkey != bytes32(0), "ucAndMembershipVkey is zero");
+        require(
+            updateClientVkey != membershipVkey && updateClientVkey != ucAndMembershipVkey
+                && membershipVkey != ucAndMembershipVkey,
+            "the three programs cannot share a verifying key"
+        );
     }
 
     /// @notice Prints what was deployed, so the values can be checked against the chains.
