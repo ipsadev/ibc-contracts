@@ -205,6 +205,7 @@ mod tests {
                         version: FixedBytes([0; 4]),
                         epoch: 0,
                     },
+                    gloas: Fork::unscheduled(),
                 },
                 seconds_per_slot: 10,
                 slots_per_epoch: 8,
@@ -362,7 +363,13 @@ mod tests {
             for header_bz in client_msgs {
                 let header: Header = serde_json::from_slice(&header_bz).unwrap();
                 env.block.time = Timestamp::from_seconds(
-                    header.consensus_update.attested_header.execution.timestamp + 1000,
+                    header
+                        .consensus_update
+                        .attested_header
+                        .execution()
+                        .unwrap()
+                        .timestamp
+                        + 1000,
                 );
 
                 let query_verify_client_msg =
@@ -382,7 +389,7 @@ mod tests {
                 assert_eq!(1, update_state_result.heights.len());
                 assert_eq!(0, update_state_result.heights[0].revision_number);
                 assert_eq!(
-                    header.consensus_update.finalized_header.beacon.slot,
+                    header.consensus_update.finalized_header.beacon().slot,
                     update_state_result.heights[0].revision_height
                 );
             }
@@ -469,7 +476,7 @@ mod tests {
                 if let ActiveSyncCommittee::Current(_x) = sync_committee {
                     panic!("shouldn't happen");
                 } else if let ActiveSyncCommittee::Next(x) = sync_committee {
-                    let mut m = x.clone();
+                    let mut m = x;
 
                     let pk1 = FixedBytes([
                         140, 49, 208, 243, 132, 3, 164, 40, 45, 148, 208, 102, 241, 152, 252, 233,
@@ -506,12 +513,18 @@ mod tests {
                 let header_manipulated = serde_json::to_vec(&header).unwrap();
 
                 env.block.time = Timestamp::from_seconds(
-                    header.consensus_update.attested_header.execution.timestamp + 1000,
+                    header
+                        .consensus_update
+                        .attested_header
+                        .execution()
+                        .unwrap()
+                        .timestamp
+                        + 1000,
                 );
 
                 let query_verify_client_msg =
                     QueryMsg::VerifyClientMessage(VerifyClientMessageMsg {
-                        client_message: Binary::from(header_manipulated.clone()),
+                        client_message: Binary::from(header_manipulated),
                     });
                 // NOTE: It should error here if the vuln is patched
                 let err = query(deps.as_ref(), env.clone(), query_verify_client_msg).unwrap_err();
@@ -564,7 +577,7 @@ mod tests {
                 if let ActiveSyncCommittee::Current(_x) = sync_committee {
                     panic!("shouldn't happen");
                 } else if let ActiveSyncCommittee::Next(x) = sync_committee {
-                    let mut m = x.clone();
+                    let mut m = x;
 
                     let pk1 = FixedBytes([
                         140, 49, 208, 243, 132, 3, 164, 40, 45, 148, 208, 102, 241, 152, 252, 233,
@@ -613,12 +626,18 @@ mod tests {
                 let header_manipulated = serde_json::to_vec(&header).unwrap();
 
                 env.block.time = Timestamp::from_seconds(
-                    header.consensus_update.attested_header.execution.timestamp + 1000,
+                    header
+                        .consensus_update
+                        .attested_header
+                        .execution()
+                        .unwrap()
+                        .timestamp
+                        + 1000,
                 );
 
                 let query_verify_client_msg =
                     QueryMsg::VerifyClientMessage(VerifyClientMessageMsg {
-                        client_message: Binary::from(header_manipulated.clone()),
+                        client_message: Binary::from(header_manipulated),
                     });
                 // NOTE: It should error here if the vuln is patched
                 let err = query(deps.as_ref(), env.clone(), query_verify_client_msg).unwrap_err();
@@ -683,7 +702,13 @@ mod tests {
             for header_bz in client_msgs {
                 let header: Header = serde_json::from_slice(&header_bz).unwrap();
                 env.block.time = Timestamp::from_seconds(
-                    header.consensus_update.attested_header.execution.timestamp + 1000,
+                    header
+                        .consensus_update
+                        .attested_header
+                        .execution()
+                        .unwrap()
+                        .timestamp
+                        + 1000,
                 );
 
                 let query_verify_client_msg =
@@ -703,7 +728,7 @@ mod tests {
                 assert_eq!(1, update_state_result.heights.len());
                 assert_eq!(0, update_state_result.heights[0].revision_number);
                 assert_eq!(
-                    header.consensus_update.finalized_header.beacon.slot,
+                    header.consensus_update.finalized_header.beacon().slot,
                     update_state_result.heights[0].revision_height
                 );
             }
@@ -808,6 +833,7 @@ mod tests {
                         version: FixedBytes([0; 4]),
                         epoch: 0,
                     },
+                    gloas: Fork::unscheduled(),
                 },
                 sync_committee_size: 512,
                 seconds_per_slot: 10,
@@ -920,6 +946,7 @@ mod tests {
                         version: FixedBytes([0; 4]),
                         epoch: 0,
                     },
+                    gloas: Fork::unscheduled(),
                 },
                 sync_committee_size: 512,
                 seconds_per_slot: 10,
@@ -980,6 +1007,7 @@ mod tests {
                         version: FixedBytes([0; 4]),
                         epoch: 0,
                     },
+                    gloas: Fork::unscheduled(),
                 }),
             };
 
